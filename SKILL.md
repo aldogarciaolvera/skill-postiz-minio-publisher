@@ -191,10 +191,28 @@ Antes de llamar a `integrationSchedulePostTool`, confirmar siempre con el usuari
    Shorts, incluyendo `#Shorts` si aplica), visibilidad (`public` / `private` /
    `unlisted`), `selfDeclaredMadeForKids`, etiquetas y `shortLink`.
 
-### Paso 5: Programación y verificación en Postiz
-1. Invocar `integrationSchedulePostTool` con `socialPost` (en lote o individual).
-2. Verificar con `postsListTool` o reportar al usuario:
+### Paso 5: Programación y verificación en Postiz (siempre de 1 en 1)
+> **Regla obligatoria anti-caídas:** aunque `integrationSchedulePostTool` acepta un
+> arreglo, **envía SIEMPRE de `1` en `1`** (`socialPost` con un único elemento por
+> llamada) y **en serie** (una llamada a la vez, nunca lotes de varios clips ni
+> llamadas en paralelo), porque enviar múltiples clips simultáneos satura y tumba
+> el servidor de Postiz.
+
+1. Invocar `integrationSchedulePostTool` con **`socialPost` de exactamente `1`
+   elemento**, esperando a que termine cada llamada antes de lanzar la siguiente.
+2. Si el envío es inmediato (`type: "now"` o republicación de errores):
+   * Después de enviar ese único clip, esperar a que termine de procesarse y
+     verificar con `postsListTool` que pasó a `PUBLISHED` (o `ERROR`) **antes**
+     de enviar el siguiente clip.
+3. Si el envío es programado (`type: "schedule"`):
+   * Mantener igualmente las llamadas de `1` en `1` al agendar y, cuando se
+     programen varios clips/canales en un mismo bloque horario, sugerir al
+     usuario escalonar algunos minutos entre sí (por ejemplo `+2` a `+5 min`) si
+     prefiere evitar que varios workers descarguen de MinIO y suban al mismo
+     segundo.
+4. Verificar con `postsListTool` y reportar al usuario:
    * Los `previewUrl` de cada Reel creado/programado y su hora local/UTC.
    * El resumen de todas las URLs guardadas en MinIO.
-3. Si devuelve `output.errors`, corregir los parámetros observados y reintentar
-   tras confirmar cualquier cambio relevante.
+5. Si devuelve `output.errors` o ocurre un fallo de conexión/transporte
+   (`rejected by transport` / `HTTP 5xx`), **detener de inmediato** el resto de
+   envíos para diagnosticar y confirmar con el usuario antes de reanudar.

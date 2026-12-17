@@ -6,6 +6,10 @@ El formato esta basado en Keep a Changelog y el proyecto utiliza Semantic Versio
 
 ## [Unreleased]
 
+### Changed
+
+- Regla obligatoria de envío **de 1 en 1 en serie** en `SKILL.md`, `references/postiz-mcp-tools.md` y `README.md` al llamar a `integrationSchedulePostTool` (1 elemento en `socialPost`, sin llamadas paralelas, esperando estado terminal en `type: "now"` y deteniendo la secuencia ante `HTTP 5xx` o caída de transporte) para evitar saturar y tumbar Postiz.
+
 ### Added
 
 - `SKILL.md` enfocada exclusivamente en Reels/Shorts verticales (`.mp4`/`.mov`/`.mkv`, `≤ 180 s`, `≤ 500 MiB`, `height >= width`), con soporte de carpeta/lotes, selección raíz vs. subcarpeta con confirmación previa, dos modos visibles en PowerShell (ejecución directa + `verify`, o subida del agente + `watch` en vivo), entrega directa sin re-descarga a Postiz y conversión local → UTC.

@@ -27,9 +27,11 @@ mediante `mc.exe`, para luego programarlos o publicarlos en redes sociales con e
 - **Cero duplicación en Postiz:** envía directamente las URLs
   `https://s3.atomsystems.org/postiz/...` a `integrationSchedulePostTool` sin
   pasar por `uploadFromUrlTool`.
-- **Programación controlada:** pregunta siempre modo (`schedule`, `draft` o
-  `now`), visibilidad y horarios locales (ej. `06:00` + cada `4` horas),
-  convierte automáticamente a **UTC** y publica sin comentarios adicionales.
+- **Programación controlada de 1 en 1:** pregunta siempre modo (`schedule`,
+  `draft` o `now`), visibilidad y horarios locales (ej. `06:00` + cada `4`
+  horas), convierte automáticamente a **UTC** y envía a Postiz estrictamente
+  **de 1 en 1 en serie** (esperando confirmación en `now`) para no saturar ni
+  caer el servidor.
 
 ---
 

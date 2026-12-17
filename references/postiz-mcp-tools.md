@@ -59,7 +59,15 @@ usan dentro del flujo `postiz-minio-publisher`.
   * Opcional: `customer` (ID de grupo).
   * Lista publicaciones existentes (`scheduled`, `draft`, `published`, `errored`).
 * **`integrationSchedulePostTool`**
-  * Requerido: `socialPost` (arreglo de publicaciones). Cada elemento requiere:
+  * **Regla operativa obligatoria (de 1 en 1):** aunque la API acepta un arreglo
+    en `socialPost`, enviar **siempre exactamente 1 publicación por llamada** y de
+    forma **estrictamente secuencial** (una llamada a la vez, nunca en paralelo)
+    para no saturar ni tumbar Postiz. Si `type` es `"now"`, esperar y confirmar
+    con `postsListTool` que pasó a `PUBLISHED` (o `ERROR`) antes de mandar la
+    siguiente; ante errores de transporte (`rejected by transport` o `HTTP 5xx`),
+    detener la secuencia de inmediato.
+  * Requerido: `socialPost` (arreglo con **1 única publicación** por llamada). Cada
+    elemento requiere:
     * `integrationId` (ID de la integración, no el ID interno).
     * `isPremium` (`boolean`, relevante sobre todo para X).
     * `date` (fecha/hora en **UTC**; si `type` es `"now"`, pasar la fecha
